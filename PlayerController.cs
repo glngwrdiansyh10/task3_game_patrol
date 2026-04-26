@@ -1,31 +1,48 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
     public float speed = 5f;
+
     private Rigidbody2D rb;
-    private SpriteRenderer sprite;
+    private float moveX;
+    private float moveY;
+
+    private bool facingRight = true;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        sprite = GetComponent<SpriteRenderer>();
     }
 
     void Update()
     {
-        // Input dari keyboard
-        float moveX = Input.GetAxisRaw("Horizontal");
-        float moveY = Input.GetAxisRaw("Vertical");
+        moveX = Input.GetAxis("Horizontal");
+        moveY = Input.GetAxis("Vertical");
 
-        // Gerakkan player
-        Vector2 moveInput = new Vector2(moveX, moveY).normalized;
-        rb.velocity = moveInput * speed;
+        Debug.Log("Horizontal: " + moveX + " | Vertical: " + moveY);
 
-        // Sudut objek sesuai: Menghadap ke arah input
-        if (moveX > 0) sprite.flipX = false;      // Hadap Kanan
-        else if (moveX < 0) sprite.flipX = true;  // Hadap Kiri
+        if (moveX > 0 && !facingRight)
+        {
+            Flip();
+        }
+        else if (moveX < 0 && facingRight)
+        {
+            Flip();
+        }
+    }
+
+    void FixedUpdate()
+    {
+        rb.velocity = new Vector2(moveX * speed, moveY * speed);
+    }
+
+    void Flip()
+    {
+        facingRight = !facingRight;
+
+        Vector3 scale = transform.localScale;
+        scale.x *= -1;
+        transform.localScale = scale;
     }
 }
