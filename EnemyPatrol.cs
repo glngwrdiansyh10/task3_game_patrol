@@ -2,35 +2,36 @@ using UnityEngine;
 
 public class EnemyPatrol : MonoBehaviour
 {
-    public float speed = 2f;
     public Transform pointA;
     public Transform pointB;
 
-    private Vector3 target;
-    private bool goingToB = true;
+    public float speed = 2f;
+
+    private Transform target;
 
     void Start()
     {
-        target = pointB.position;
+        target = pointB;
     }
 
     void Update()
     {
-        transform.position = Vector2.MoveTowards(transform.position, target, speed * Time.deltaTime);
+        transform.position = Vector2.MoveTowards(
+            transform.position,
+            target.position,
+            speed * Time.deltaTime
+        );
 
-        if (Vector2.Distance(transform.position, target) < 0.1f)
+        if (Vector2.Distance(transform.position, target.position) < 0.1f)
         {
-            goingToB = !goingToB;
-            target = goingToB ? pointB.position : pointA.position;
-
-            Flip();
+            if (target == pointA)
+            {
+                target = pointB;
+            }
+            else
+            {
+                target = pointA;
+            }
         }
-    }
-
-    void Flip()
-    {
-        Vector3 scale = transform.localScale;
-        scale.x *= -1;
-        transform.localScale = scale;
     }
 }
